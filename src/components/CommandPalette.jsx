@@ -22,7 +22,7 @@ function fuzzyScore(query, text) {
 }
 
 export default function CommandPalette() {
-  const { paletteOpen, setPaletteOpen } = useUI()
+  const { paletteOpen, setPaletteOpen, setFieldLogOpen, githubActivity } = useUI()
   const { isDark, toggle } = useTheme()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
@@ -54,6 +54,18 @@ export default function CommandPalette() {
           if (url) window.open(url, '_blank', 'noopener,noreferrer')
         },
       })),
+      {
+        label: 'Open Field Log (GitHub activity)',
+        hint: 'github',
+        keywords: 'github commits shipping activity rhythm',
+        action: () => setFieldLogOpen(true),
+      },
+      ...(githubActivity?.recent ?? []).slice(0, 4).map((item) => ({
+        label: `${item.repo}: ${item.message}`,
+        hint: 'commit',
+        keywords: `github commit ${item.repo}`,
+        action: () => window.open(item.url, '_blank', 'noopener,noreferrer'),
+      })),
       { label: 'GitHub', hint: 'link', action: () => window.open('https://github.com/Dominic62q', '_blank', 'noopener,noreferrer') },
       { label: 'LinkedIn', hint: 'link', action: () => window.open('https://www.linkedin.com/in/dominic-amuah', '_blank', 'noopener,noreferrer') },
       { label: 'Email Dominic', hint: 'link', action: () => window.open('mailto:dominicquainoo62@gmail.com') },
@@ -74,7 +86,7 @@ export default function CommandPalette() {
         },
       },
     ],
-    [isDark, toggle],
+    [isDark, toggle, setFieldLogOpen, githubActivity],
   )
 
   const results = useMemo(() => {

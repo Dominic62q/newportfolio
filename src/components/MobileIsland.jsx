@@ -137,7 +137,7 @@ function IconDisc({ children }) {
 // opens into a full player card on tap.
 export default function MobileIsland({ track, progressPercent, elapsedMs, loading, weather, commit: latestCommit }) {
   const commit = latestCommit ?? SHIPPING_FALLBACK
-  const { introDone } = useUI()
+  const { introDone, setFieldLogOpen } = useUI()
   const [expanded, setExpanded] = useState(false)
   const [peek, setPeek] = useState(false)
   const [typing, setTyping] = useState(false)
@@ -312,20 +312,25 @@ export default function MobileIsland({ track, progressPercent, elapsedMs, loadin
 
                 <div className="mt-5 grid gap-2 border-t border-paper/15 pt-4">
                   {commit ? (
-                    <a
-                      href={commit.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-start gap-3 rounded-2xl bg-paper/8 p-3"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExpanded(false)
+                        setFieldLogOpen(true)
+                      }}
+                      className="flex w-full items-start gap-3 rounded-2xl bg-paper/8 p-3 text-left transition-colors active:bg-paper/15"
                     >
                       <GitCommit className="mt-0.5 size-4 shrink-0 text-paper/80" aria-hidden="true" />
-                      <span className="min-w-0">
-                        <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-paper/55">
-                          Shipping · {commit.repo}{commit.createdAt ? ` · ${timeAgo(commit.createdAt)}` : ''}
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/55">
+                          <span className="truncate">
+                            Shipping · {commit.repo}{commit.createdAt ? ` · ${timeAgo(commit.createdAt)}` : ''}
+                          </span>
+                          <span className="shrink-0 text-paper/85">Field log ↗</span>
                         </span>
                         <span className="mt-1 line-clamp-2 block text-[13px] leading-snug">{commit.message}</span>
                       </span>
-                    </a>
+                    </button>
                   ) : null}
                   {weather ? (
                     <div className="flex items-center gap-3 rounded-2xl bg-paper/8 p-3">

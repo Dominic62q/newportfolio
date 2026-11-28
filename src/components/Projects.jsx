@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
+import { useUI } from '../context/useUI'
+import { timeAgo } from '../lib/ambient'
+import { repoPulseForUrl } from '../lib/github'
+import { useIsDesktop } from '../lib/useIsDesktop'
 import { useModalA11y } from '../lib/useModalA11y'
 import Reveal from './Reveal'
 import Section from './Section'
@@ -204,19 +208,6 @@ function Detail({ project }) {
   )
 }
 
-const DESKTOP_QUERY = '(min-width: 1024px)'
-function useIsDesktop() {
-  return useSyncExternalStore(
-    (notify) => {
-      const mq = window.matchMedia(DESKTOP_QUERY)
-      mq.addEventListener('change', notify)
-      return () => mq.removeEventListener('change', notify)
-    },
-    () => window.matchMedia(DESKTOP_QUERY).matches,
-    () => true,
-  )
-}
-
 // Case study: a bottom sheet on touch layouts (drag the handle down to close),
 // a centred dialog on desktop (arrow keys step between projects).
 function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
@@ -321,7 +312,7 @@ function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
   )
 }
 
-function ProjectCard({ project, index, wide, onOpen }) {
+function ProjectCard({ project, index, wide, pulse, onOpen }) {
   return (
     <Reveal as="li" delay={(index % 2) * 0.08} y={22} className={wide ? 'md:col-span-2' : ''}>
       <button
@@ -351,6 +342,12 @@ function ProjectCard({ project, index, wide, onOpen }) {
             <span className="mt-3 line-clamp-2 block text-[15px] leading-relaxed text-mute">{project.summary}</span>
             <span className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="eyebrow !normal-case !tracking-[0.04em]">{project.stack.slice(0, 3).join(' · ')}</span>
+              {pulse?.pushedAt && (
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-mute">
+                  <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
+                  Pushed {timeAgo(pulse.pushedAt)}
+                </span>
+              )}
               <Flags project={project} />
             </span>
           </span>
@@ -367,6 +364,7 @@ function ProjectCard({ project, index, wide, onOpen }) {
 }
 
 export default function Projects() {
+  const { githubActivity, setFieldLogOpen } = useUI()
   const [openId, setOpenId] = useState(null)
   const isDesktop = useIsDesktop()
   const openIndex = projects.findIndex((p) => p.id === openId)
@@ -379,19 +377,35 @@ export default function Projects() {
       label="Selected work"
       title="Things I've *built.*"
       aside={
-        <a
-          href="https://github.com/Dominic62q"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="eyebrow link-u hidden hover:!text-signal sm:inline"
-        >
-          All on GitHub ↗
-        </a>
+        <div className="flex items-center gap-4 sm:gap-6">
+          <button
+            type="button"
+            onClick={() => setFieldLogOpen(true)}
+            className="eyebrow inline-flex items-center gap-1.5 rounded-full border border-signal/35 bg-signal/10 px-3 py-1 !text-signal transition-colors hover:border-signal hover:bg-signal hover:!text-signal-ink"
+          >
+            Field log ↗
+          </button>
+          <a
+            href="https://github.com/Dominic62q"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="eyebrow link-u hidden hover:!text-signal sm:inline"
+          >
+            All on GitHub ↗
+          </a>
+        </div>
       }
     >
       <ul className="grid gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24" aria-label="Projects">
         {projects.map((project, i) => (
-          <ProjectCard key={project.id} project={project} index={i} wide={i === 0} onOpen={() => setOpenId(project.id)} />
+          <ProjectCard
+            key={project.id}
+            project={project}
+            index={i}
+            wide={i === 0}
+            pulse={repoPulseForUrl(githubActivity?.repoPulse, project.github)}
+            onOpen={() => setOpenId(project.id)}
+          />
         ))}
       </ul>
 

@@ -18,8 +18,9 @@ import AmbientPill from './components/AmbientPill'
 import Preloader from './components/Preloader'
 import './index.css'
 
-// The command palette is hidden until opened, so it ships as its own chunk.
+// The command palette and field log are hidden until opened, so they ship as their own chunks.
 const CommandPalette = lazy(() => import('./components/CommandPalette'))
+const FieldLogDialog = lazy(() => import('./components/FieldLogDialog'))
 
 function ScrollProgress() {
   const barRef = useRef(null)
@@ -135,6 +136,7 @@ function App() {
           <Page />
           <Suspense fallback={null}>
             <CommandPalette />
+            <FieldLogDialog />
           </Suspense>
           <Analytics />
           <SpeedInsights />

@@ -6,16 +6,18 @@ import { fileURLToPath } from 'url'
 import { createSpotifyNowPlayingHandler } from './api/spotify-now-playing.js'
 import { createSpotifyAuthHandler } from './api/spotify-auth.js'
 import { createSpotifyCallbackHandler } from './api/spotify-callback.js'
+import { createGithubActivityHandler } from './api/github-activity.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-function localSpotifyApi(environment) {
+function localApi(environment) {
   const handler = createSpotifyNowPlayingHandler(environment)
   const authHandler = createSpotifyAuthHandler(environment)
   const callbackHandler = createSpotifyCallbackHandler(environment)
+  const githubHandler = createGithubActivityHandler(environment)
 
   return {
-    name: 'local-spotify-api',
+    name: 'local-api',
     configureServer(server) {
       server.middlewares.use('/api/spotify-now-playing', (request, response, next) => {
         if (request.method !== 'GET') return next()
@@ -32,6 +34,10 @@ function localSpotifyApi(environment) {
         request.url = `/api/spotify-callback${request.url}`
         callbackHandler(request, response).catch(next)
       })
+      server.middlewares.use('/api/github-activity', (request, response, next) => {
+        if (request.method !== 'GET') return next()
+        githubHandler(request, response).catch(next)
+      })
     },
   }
 }
@@ -40,7 +46,7 @@ export default defineConfig(({ mode }) => {
   const environment = loadEnv(mode, process.cwd(), '')
 
   return {
-    plugins: [react(), tailwindcss(), localSpotifyApi(environment)],
+    plugins: [react(), tailwindcss(), localApi(environment)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

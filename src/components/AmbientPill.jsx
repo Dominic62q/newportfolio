@@ -1,32 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ExternalLink, GitCommit, Music2 } from 'lucide-react'
+import { ExternalLink, Music2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useUI } from '../context/useUI'
 import { describeWeather, timeAgo } from '../lib/ambient'
 import MobileIsland from './MobileIsland'
 import WeatherGlyph from './WeatherGlyph'
 
 const MUSIC_REFRESH_INTERVAL = 5_000
 const WEATHER_REFRESH_INTERVAL = 10 * 60_000
-const COMMITS_REFRESH_INTERVAL = 5 * 60_000
 const WEATHER_URL =
   'https://api.open-meteo.com/v1/forecast?latitude=5.6037&longitude=-0.1870&current=temperature_2m,apparent_temperature,weather_code&timezone=Africa%2FAccra'
-const GITHUB_EVENTS_URL =
-  'https://api.github.com/users/Dominic62q/events/public?per_page=100'
 
-function latestCommitsFromEvents(events) {
-  const pushes = events.filter((event) => event.type === 'PushEvent')
-  const commits = []
-  for (const push of pushes) {
-    for (const commit of [...(push.payload?.commits ?? [])].reverse()) {
-      commits.push({
-        message: commit.message.split('\n')[0],
-        repo: push.repo.name.replace(/^Dominic62q\//, ''),
-        createdAt: push.created_at,
-        url: `https://github.com/${push.repo.name}/commit/${commit.sha}`,
-      })
-    }
-  }
-  return commits.slice(0, 5)
+const PANEL_LABELS = {
+  commits: 'Shipping and GitHub Field Log',
+  weather: 'Accra weather',
+  music: 'Spotify soundtrack',
 }
 
 function Equalizer({ muted = false }) {
@@ -40,10 +28,26 @@ function Equalizer({ muted = false }) {
   )
 }
 
-function PillShell({ children }) {
+function SparkIcon() {
+  return (
+    <span className="flex h-3.5 items-end gap-[2px] px-0.5" aria-hidden="true">
+      <span className="h-1.5 w-[2.5px] origin-bottom rounded-full bg-signal transition-transform duration-300 group-hover:scale-y-125" />
+      <span className="h-3.5 w-[2.5px] origin-bottom rounded-full bg-signal transition-transform duration-300 group-hover:scale-y-75" />
+      <span className="h-2.5 w-[2.5px] origin-bottom rounded-full bg-signal transition-transform duration-300 group-hover:scale-y-125" />
+    </span>
+  )
+}
+
+function PillShell({ children, onPauseChange }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 hidden justify-start px-4 sm:flex md:px-10">
-      <div className="pointer-events-auto w-fit max-w-full">
+      <div
+        className="pointer-events-auto flex w-fit max-w-full items-center gap-2"
+        onMouseEnter={() => onPauseChange(true)}
+        onMouseLeave={() => onPauseChange(false)}
+        onFocusCapture={() => onPauseChange(true)}
+        onBlurCapture={() => onPauseChange(false)}
+      >
         {children}
       </div>
     </div>
@@ -114,7 +118,7 @@ function MusicPanel({ track, progressPercent, loading }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Currently listening to ${track.name} by ${track.artist} on Spotify`}
-      className="group relative flex min-h-11 max-w-[calc(100vw-2rem)] items-center gap-2.5 overflow-hidden rounded-full border border-signal/40 bg-paper/85 px-2.5 pr-3.5 backdrop-blur-xl transition-colors hover:border-signal"
+      className="group relative flex min-h-11 max-w-[calc(100vw-6rem)] items-center gap-2.5 overflow-hidden rounded-full border border-signal/40 bg-paper/85 px-2.5 pr-3.5 backdrop-blur-xl transition-colors hover:border-signal"
     >
       <AlbumArt imageUrl={track.imageUrl} />
       <span className="hidden items-center sm:inline-flex">
@@ -128,13 +132,13 @@ function MusicPanel({ track, progressPercent, loading }) {
         <span className="min-w-0 truncate text-xs font-semibold text-ink">
           {track.name}
         </span>
-        <span className="hidden max-w-40 truncate text-xs text-mute sm:inline">
+        <span className="hidden max-w-40 truncate text-xs text-mute md:inline">
           · {track.artist}
         </span>
       </span>
 
       <span className="flex shrink-0 items-center gap-2 text-[10px] font-medium uppercase tracking-[0.1em] text-mute transition-colors group-hover:text-ink">
-        <span className="hidden sm:inline">Spotify</span>
+        <span className="hidden md:inline">Spotify</span>
         <ExternalLink className="size-3.5 text-signal" aria-hidden="true" />
       </span>
 
@@ -154,59 +158,98 @@ function MusicPanel({ track, progressPercent, loading }) {
 function WeatherPanel({ weather }) {
   return (
     <div
-      className="flex min-h-11 max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-rule bg-paper/85 px-3.5 backdrop-blur-xl"
+      className="flex min-h-11 max-w-[calc(100vw-6rem)] items-center gap-2.5 rounded-full border border-rule bg-paper/85 px-3.5 backdrop-blur-xl"
       role="group"
       aria-label={`Current weather in Accra: ${Math.round(weather.temperature)} degrees Celsius, ${describeWeather(weather.code)}`}
     >
       <WeatherGlyph code={weather.code} className="size-4 shrink-0 text-signal" />
       <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-mute">Accra</span>
       <span className="text-sm font-semibold tabular-nums text-ink">{Math.round(weather.temperature)}°C</span>
-      <span className="hidden text-xs text-mute sm:inline">{describeWeather(weather.code)}</span>
-      <span className="hidden text-xs text-mute sm:inline">Feels {Math.round(weather.apparentTemperature)}°</span>
+      <span className="hidden text-xs text-mute md:inline">{describeWeather(weather.code)}</span>
+      <span className="hidden text-xs text-mute lg:inline">Feels {Math.round(weather.apparentTemperature)}°</span>
     </div>
   )
 }
 
-function CommitsPanel({ commit }) {
+function CommitsPanel({ commit, onOpenFieldLog }) {
   const message = commit?.message ?? 'Building and shipping on GitHub'
   const metadata = commit ? timeAgo(commit.createdAt) : '@Dominic62q'
-  const url = commit?.url ?? 'https://github.com/Dominic62q'
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
+    <button
+      type="button"
+      onClick={onOpenFieldLog}
+      aria-haspopup="dialog"
       aria-label={
         commit
-          ? `Latest commit: ${commit.message} in ${commit.repo}, ${metadata}`
-          : 'GitHub profile: building and shipping on GitHub'
+          ? `Open Field Log. Latest commit: ${commit.message} in ${commit.repo}, ${metadata}`
+          : 'Open Field Log for GitHub activity'
       }
-      className="group flex min-h-11 max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-rule bg-paper/85 px-3.5 backdrop-blur-xl transition-colors hover:border-signal"
+      className="group flex min-h-11 max-w-[calc(100vw-6rem)] cursor-pointer items-center gap-2.5 rounded-full border border-signal/35 bg-paper/85 py-1 pl-3 pr-1.5 backdrop-blur-xl transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-signal hover:shadow-[0_14px_32px_-16px_rgb(0_0_0/0.35)]"
     >
-      <GitCommit className="size-4 shrink-0 text-signal" aria-hidden="true" />
-      <span className="flex min-w-0 items-center gap-1.5">
-        <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.12em] text-signal">
+      <SparkIcon />
+      <span className="flex min-w-0 max-w-[16rem] items-center gap-1.5 text-left md:max-w-[20rem]">
+        <span className="shrink-0 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-signal">
           Shipping
         </span>
         <span className="min-w-0 truncate text-xs font-semibold text-ink">
           {message}
         </span>
-        <span className="hidden shrink-0 text-xs text-mute sm:inline">
+        <span className="hidden shrink-0 font-mono text-[11px] text-mute md:inline">
           · {metadata}
         </span>
       </span>
-    </a>
+
+      <span className="inline-flex h-8 shrink-0 items-center rounded-full border border-signal/25 bg-signal/10 px-2.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-signal transition-colors duration-200 group-hover:border-signal group-hover:bg-signal group-hover:text-signal-ink">
+        Field log ↗
+      </span>
+    </button>
+  )
+}
+
+function PanelDots({ rotation, activePanel, onSelect }) {
+  if (rotation.length < 2) return null
+
+  return (
+    <div
+      className="flex h-8 items-center gap-1 rounded-full border border-rule bg-paper/85 px-2 backdrop-blur-xl"
+      role="group"
+      aria-label="Switch ambient widget"
+    >
+      {rotation.map((item) => {
+        const isCurrent = item === activePanel
+        return (
+          <button
+            key={item}
+            type="button"
+            onClick={() => onSelect(item)}
+            aria-label={`Show ${PANEL_LABELS[item]}`}
+            aria-current={isCurrent ? 'true' : undefined}
+            title={PANEL_LABELS[item]}
+            className="flex h-6 items-center px-0.5"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                isCurrent ? 'w-4 bg-signal' : 'w-1.5 bg-mute/35 hover:bg-mute'
+              }`}
+            />
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
 export default function AmbientPill() {
+  const { githubActivity, setFieldLogOpen, fieldLogOpen } = useUI()
   const [track, setTrack] = useState(null)
   const [musicLoading, setMusicLoading] = useState(true)
   const [elapsedMs, setElapsedMs] = useState(0)
   const [weather, setWeather] = useState(null)
-  const [commits, setCommits] = useState([])
-  const [panel, setPanel] = useState('music')
+  const [panel, setPanel] = useState('commits')
+  const [paused, setPaused] = useState(false)
+  const manualSwitchRef = useRef(false)
+  const initialTrackCheckedRef = useRef(false)
   const tickRef = useRef(null)
   const reducedMotion = useReducedMotion()
 
@@ -228,9 +271,14 @@ export default function AmbientPill() {
       const nextTrack = payload.isPlaying ? payload.track : null
       setTrack(nextTrack)
       setElapsedMs(nextTrack?.progressMs ?? 0)
+
+      if (!initialTrackCheckedRef.current && nextTrack && !manualSwitchRef.current) {
+        setPanel('music')
+      }
     } catch {
       setTrack(null)
     } finally {
+      initialTrackCheckedRef.current = true
       setMusicLoading(false)
     }
   }, [])
@@ -256,20 +304,6 @@ export default function AmbientPill() {
     }
   }, [])
 
-  const loadCommits = useCallback(async () => {
-    try {
-      const response = await fetch(GITHUB_EVENTS_URL, {
-        headers: { Accept: 'application/vnd.github+json' },
-        cache: 'no-store',
-      })
-      if (!response.ok) throw new Error('GitHub events request failed')
-      const events = await response.json()
-      setCommits(latestCommitsFromEvents(Array.isArray(events) ? events : []))
-    } catch {
-      setCommits([])
-    }
-  }, [])
-
   useEffect(() => {
     const initialTrackRequest = window.setTimeout(() => {
       void loadTrack()
@@ -277,22 +311,16 @@ export default function AmbientPill() {
     const initialWeatherRequest = window.setTimeout(() => {
       void loadWeather()
     }, 0)
-    const initialCommitsRequest = window.setTimeout(() => {
-      void loadCommits()
-    }, 0)
     const trackInterval = window.setInterval(loadTrack, MUSIC_REFRESH_INTERVAL)
     const weatherInterval = window.setInterval(loadWeather, WEATHER_REFRESH_INTERVAL)
-    const commitsInterval = window.setInterval(loadCommits, COMMITS_REFRESH_INTERVAL)
 
     return () => {
       window.clearTimeout(initialTrackRequest)
       window.clearTimeout(initialWeatherRequest)
-      window.clearTimeout(initialCommitsRequest)
       window.clearInterval(trackInterval)
       window.clearInterval(weatherInterval)
-      window.clearInterval(commitsInterval)
     }
-  }, [loadTrack, loadWeather, loadCommits])
+  }, [loadTrack, loadWeather])
 
   useEffect(() => {
     window.clearInterval(tickRef.current)
@@ -305,13 +333,14 @@ export default function AmbientPill() {
     return () => window.clearInterval(tickRef.current)
   }, [track])
 
-  const latestCommit = commits[0] ?? null
-  const rotation = ['music', 'commits']
+  const latestCommit = githubActivity?.recent?.[0] ?? null
+  const rotation = ['commits']
   if (weather) rotation.push('weather')
+  rotation.push('music')
   const rotationKey = rotation.join(',')
 
   useEffect(() => {
-    if (rotation.length < 2) return undefined
+    if (rotation.length < 2 || paused || fieldLogOpen) return undefined
 
     const interval = window.setInterval(() => {
       setPanel((current) => {
@@ -321,12 +350,17 @@ export default function AmbientPill() {
     }, 8_000)
 
     return () => window.clearInterval(interval)
-  }, [rotationKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rotationKey, paused, fieldLogOpen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const progressPercent = track?.durationMs
     ? Math.min(100, (elapsedMs / track.durationMs) * 100)
     : 0
-  const visiblePanel = rotation.includes(panel) ? panel : 'music'
+  const visiblePanel = rotation.includes(panel) ? panel : 'commits'
+
+  const selectPanel = (next) => {
+    manualSwitchRef.current = true
+    setPanel(next)
+  }
 
   return (
     <>
@@ -338,26 +372,34 @@ export default function AmbientPill() {
         weather={weather}
         commit={latestCommit}
       />
-      <PillShell>
-      <AnimatePresence initial={false} mode="wait">
-        {visiblePanel === 'weather' && weather ? (
-          <Slide key="weather" panel="weather" reducedMotion={reducedMotion}>
-            <WeatherPanel weather={weather} />
-          </Slide>
-        ) : visiblePanel === 'commits' ? (
-          <Slide key="commits" panel="commits" reducedMotion={reducedMotion}>
-            <CommitsPanel commit={latestCommit} />
-          </Slide>
-        ) : (
-          <Slide key="music" panel="music" reducedMotion={reducedMotion}>
-            <MusicPanel
-              track={track}
-              progressPercent={progressPercent}
-              loading={musicLoading}
-            />
-          </Slide>
-        )}
-      </AnimatePresence>
+      <PillShell onPauseChange={setPaused}>
+        <AnimatePresence initial={false} mode="wait">
+          {visiblePanel === 'weather' && weather ? (
+            <Slide key="weather" panel="weather" reducedMotion={reducedMotion}>
+              <WeatherPanel weather={weather} />
+            </Slide>
+          ) : visiblePanel === 'music' ? (
+            <Slide key="music" panel="music" reducedMotion={reducedMotion}>
+              <MusicPanel
+                track={track}
+                progressPercent={progressPercent}
+                loading={musicLoading}
+              />
+            </Slide>
+          ) : (
+            <Slide key="commits" panel="commits" reducedMotion={reducedMotion}>
+              <CommitsPanel
+                commit={latestCommit}
+                onOpenFieldLog={() => setFieldLogOpen(true)}
+              />
+            </Slide>
+          )}
+        </AnimatePresence>
+        <PanelDots
+          rotation={rotation}
+          activePanel={visiblePanel}
+          onSelect={selectPanel}
+        />
       </PillShell>
     </>
   )
