@@ -2,8 +2,19 @@ const GITHUB_USERNAME = 'Dominic62q'
 const GITHUB_EVENTS_URL = `https://api.github.com/users/${GITHUB_USERNAME}/events/public?per_page=100`
 const GITHUB_REPOS_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=20`
 
+function topRepoByDay(dayRepos) {
+  const out = {}
+  for (const [iso, repos] of dayRepos) {
+    let best = null
+    for (const [name, n] of repos) if (!best || n > best[1]) best = [name, n]
+    if (best) out[iso] = best[0]
+  }
+  return out
+}
+
 function buildFallbackPayload(events, repos) {
   const dayCounts = new Map()
+  const dayRepos = new Map()
   const hourly = Array(24).fill(0)
   const recent = []
   const prefix = new RegExp(`^${GITHUB_USERNAME}/`, 'i')
@@ -15,6 +26,11 @@ function buildFallbackPayload(events, repos) {
     const hour = dt.getUTCHours()
     const repoFull = event.repo?.name || ''
     const repo = repoFull.replace(prefix, '') || 'github'
+    if (['PushEvent', 'PullRequestEvent', 'CreateEvent', 'ReleaseEvent'].includes(event.type)) {
+      const perDay = dayRepos.get(iso) ?? new Map()
+      perDay.set(repo, (perDay.get(repo) || 0) + 1)
+      dayRepos.set(iso, perDay)
+    }
 
     if (event.type === 'PushEvent') {
       const commits = event.payload?.commits ?? []
@@ -126,6 +142,7 @@ function buildFallbackPayload(events, repos) {
     days,
     hourly,
     recent: recent.slice(0, 8),
+    dayRepo: topRepoByDay(dayRepos),
     languages,
     activeRepos,
     repoPulse,

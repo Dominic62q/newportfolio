@@ -101,6 +101,8 @@
 
 @layer base {
   html {
+    /* Modals lock body scroll; reserving the gutter stops the page reflowing when the scrollbar disappears. */
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

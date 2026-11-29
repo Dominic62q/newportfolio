@@ -40,8 +40,19 @@ function buildRestHeaders(token) {
   return headers
 }
 
+function topRepoByDay(dayRepos) {
+  const out = {}
+  for (const [iso, repos] of dayRepos) {
+    let best = null
+    for (const [name, n] of repos) if (!best || n > best[1]) best = [name, n]
+    if (best) out[iso] = best[0]
+  }
+  return out
+}
+
 function summarizeEvents(events, username) {
   const dayCounts = new Map()
+  const dayRepos = new Map()
   const hourly = Array(24).fill(0)
   const recent = []
   const prefix = new RegExp(`^${username}/`, 'i')
@@ -54,6 +65,11 @@ function summarizeEvents(events, username) {
     const hour = dt.getUTCHours() // Accra is GMT (UTC+0)
     const repoFull = event.repo?.name || ''
     const repo = repoFull.replace(prefix, '') || 'github'
+    if (['PushEvent', 'PullRequestEvent', 'CreateEvent', 'ReleaseEvent'].includes(event.type)) {
+      const perDay = dayRepos.get(iso) ?? new Map()
+      perDay.set(repo, (perDay.get(repo) || 0) + 1)
+      dayRepos.set(iso, perDay)
+    }
 
     if (event.type === 'PushEvent') {
       const commits = event.payload?.commits ?? []
@@ -109,7 +125,7 @@ function summarizeEvents(events, username) {
     }
   }
 
-  return { dayCounts, hourly, recent: recent.slice(0, 8) }
+  return { dayCounts, hourly, recent: recent.slice(0, 8), dayRepo: topRepoByDay(dayRepos) }
 }
 
 function summarizeRepos(repos, username) {
@@ -248,7 +264,7 @@ export function createGithubActivityHandler(environment = process.env) {
       const events = eventsResponse.ok ? await eventsResponse.json() : []
       const repos = reposResponse.ok ? await reposResponse.json() : []
 
-      const { dayCounts, hourly, recent } = summarizeEvents(events, username)
+      const { dayCounts, hourly, recent, dayRepo } = summarizeEvents(events, username)
       const { languages, repoPulse, activeRepos } = summarizeRepos(repos, username)
       const restCalendar = buildRestDays(dayCounts, 112)
 
@@ -275,6 +291,7 @@ export function createGithubActivityHandler(environment = process.env) {
         days,
         hourly,
         recent,
+        dayRepo,
         languages,
         activeRepos,
         repoPulse,
