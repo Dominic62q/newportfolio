@@ -426,7 +426,7 @@ function FieldLogSheet({ isDesktop, activity, loading, onClose }) {
     <>
       <motion.div
         aria-hidden="true"
-        className="fixed inset-0 z-[74] bg-ink/50 backdrop-blur-[3px]"
+        className="fixed inset-0 z-[74] bg-ink/60"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

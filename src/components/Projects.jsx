@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { useUI } from '../context/useUI'
@@ -143,13 +143,16 @@ function ProjectLinks({ project }) {
   )
 }
 
+// Only the big blocks animate (not every list item), and they use a full
+// `transform` string so Motion can run them on the compositor. Keeping the
+// whole cascade under ~0.7s makes the case study feel instant to open.
 const stagger = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.06, delayChildren: 0.08 } },
+  show: { transition: { staggerChildren: 0.05, delayChildren: 0.02 } },
 }
 const rise = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+  hidden: { opacity: 0, transform: 'translateY(10px)' },
+  show: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.45, ease: EASE } },
 }
 
 // Case-study body inside the dialog.
@@ -161,48 +164,46 @@ function Detail({ project }) {
       </motion.div>
 
       <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          <motion.div variants={rise}>
-            <Flags project={project} />
-          </motion.div>
-          <motion.p variants={rise} className="mt-4 text-[17px] leading-[1.65]">
-            {project.summary}
-          </motion.p>
+        <motion.div variants={rise}>
+          <Flags project={project} />
+          <p className="mt-4 text-[17px] leading-[1.65]">{project.summary}</p>
           {project.problem && (
-            <motion.figure variants={rise} className="mt-7 border-l-2 border-signal pl-5">
+            <figure className="mt-7 border-l-2 border-signal pl-5">
               <figcaption className="eyebrow mb-2 !text-signal">The problem</figcaption>
               <blockquote className="font-serif text-[1.3rem] italic leading-[1.3]">{project.problem}</blockquote>
-            </motion.figure>
+            </figure>
           )}
-        </div>
+        </motion.div>
 
-        <div>
-          <motion.p variants={rise} className="eyebrow mb-4">What I did</motion.p>
+        <motion.div variants={rise}>
+          <p className="eyebrow mb-4">What I did</p>
           <ol className="space-y-3">
             {project.features.map((feature, i) => (
-              <motion.li key={feature} variants={rise} className="grid grid-cols-[2rem_1fr] text-[15px] leading-relaxed text-mute">
+              <li key={feature} className="grid grid-cols-[2rem_1fr] text-[15px] leading-relaxed text-mute">
                 <span className="eyebrow pt-[3px]">{pad(i + 1)}</span>
                 {feature}
-              </motion.li>
+              </li>
             ))}
           </ol>
-        </div>
+        </motion.div>
       </div>
 
-      <motion.div variants={rise} className="mt-8 flex flex-wrap gap-2">
-        {project.stack.map((tech) => (
-          <TechLogo key={tech} name={tech} />
-        ))}
-      </motion.div>
+      <motion.div variants={rise}>
+        <div className="mt-8 flex flex-wrap gap-2">
+          {project.stack.map((tech) => (
+            <TechLogo key={tech} name={tech} />
+          ))}
+        </div>
 
-      {project.desktopOnly && (
-        <motion.p variants={rise} className="mt-6 text-sm text-mute">
-          Built mainly for PC viewing; the mobile layout is still in progress.
-        </motion.p>
-      )}
+        {project.desktopOnly && (
+          <p className="mt-6 text-sm text-mute">
+            Built mainly for PC viewing; the mobile layout is still in progress.
+          </p>
+        )}
 
-      <motion.div variants={rise} className="mt-6 border-t border-rule pt-2">
-        <ProjectLinks project={project} />
+        <div className="mt-6 border-t border-rule pt-2">
+          <ProjectLinks project={project} />
+        </div>
       </motion.div>
     </motion.div>
   )
@@ -217,7 +218,12 @@ function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
   const controls = useDragControls()
   useModalA11y(true, dialogRef, closeRef)
 
+  // Reset scroll when stepping to another project. Skipped on first mount: the
+  // body already starts at the top, and scrollTo would force a layout mid-open.
+  const shownId = useRef(project.id)
   useEffect(() => {
+    if (shownId.current === project.id) return
+    shownId.current = project.id
     bodyRef.current?.scrollTo({ top: 0 })
   }, [project.id])
 
@@ -254,7 +260,7 @@ function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
     <>
       <motion.div
         aria-hidden="true"
-        className="fixed inset-0 z-[74] bg-ink/50 backdrop-blur-[3px]"
+        className="fixed inset-0 z-[74] bg-ink/60"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -312,12 +318,12 @@ function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
   )
 }
 
-function ProjectCard({ project, index, wide, pulse, onOpen }) {
+const ProjectCard = memo(function ProjectCard({ project, index, wide, pulse, onOpen }) {
   return (
     <Reveal as="li" delay={(index % 2) * 0.08} y={22} className={wide ? 'md:col-span-2' : ''}>
       <button
         type="button"
-        onClick={onOpen}
+        onClick={() => onOpen(project.id)}
         aria-haspopup="dialog"
         className={`group block w-full cursor-pointer text-left ${wide ? 'lg:grid lg:grid-cols-12 lg:items-end lg:gap-12' : ''}`}
       >
@@ -361,7 +367,7 @@ function ProjectCard({ project, index, wide, pulse, onOpen }) {
       </button>
     </Reveal>
   )
-}
+})
 
 export default function Projects() {
   const { githubActivity, setFieldLogOpen } = useUI()
@@ -369,6 +375,7 @@ export default function Projects() {
   const isDesktop = useIsDesktop()
   const openIndex = projects.findIndex((p) => p.id === openId)
   const step = (dir) => setOpenId(projects[(openIndex + dir + projects.length) % projects.length].id)
+  const close = useCallback(() => setOpenId(null), [])
 
   return (
     <Section
@@ -404,7 +411,7 @@ export default function Projects() {
             index={i}
             wide={i === 0}
             pulse={repoPulseForUrl(githubActivity?.repoPulse, project.github)}
-            onOpen={() => setOpenId(project.id)}
+            onOpen={setOpenId}
           />
         ))}
       </ul>
@@ -418,7 +425,7 @@ export default function Projects() {
               index={openIndex}
               total={projects.length}
               isDesktop={isDesktop}
-              onClose={() => setOpenId(null)}
+              onClose={close}
               onStep={step}
             />
           )}
