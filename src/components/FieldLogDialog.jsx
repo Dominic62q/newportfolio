@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { ExternalLink, GitCommit } from 'lucide-react'
@@ -8,6 +8,10 @@ import { timeAgo } from '../lib/ambient'
 import { EASE_SOFT } from '../lib/motion'
 import { useIsDesktop } from '../lib/useIsDesktop'
 import { useModalA11y } from '../lib/useModalA11y'
+
+// The garden draws on a canvas, so it ships as its own chunk and only loads
+// when the Field Log is open.
+const CommitGarden = lazy(() => import('./CommitGarden'))
 
 const LANG_COLORS = [
   'bg-signal',
@@ -123,6 +127,45 @@ function ContributionStrip({ days }) {
   )
 }
 
+function ContributionView({ days, dayRepo }) {
+  const [view, setView] = useState('garden')
+
+  return (
+    <div className="space-y-3">
+      <div
+        role="group"
+        aria-label="Contribution view"
+        className="inline-flex gap-0.5 rounded-full border border-rule p-0.5"
+      >
+        {[
+          ['garden', 'Garden'],
+          ['bars', 'Bars'],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
+            className={`min-h-8 rounded-full px-3.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal ${
+              view === id ? 'bg-ink text-paper' : 'text-mute hover:text-ink'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'garden' ? (
+        <Suspense fallback={<div className="h-[22rem] animate-pulse rounded-[10px] bg-paper-deep" />}>
+          <CommitGarden days={days} dayRepo={dayRepo} />
+        </Suspense>
+      ) : (
+        <ContributionStrip days={days} />
+      )}
+    </div>
+  )
+}
+
 function RhythmCurve({ hourly }) {
   const { label: nowLabel, hour: nowHour } = useAccraClock()
   const { lineD, areaD, pts } = useMemo(() => buildRhythmPaths(hourly), [hourly])
@@ -193,7 +236,7 @@ function FieldLogContent({ activity, loading }) {
     )
   }
 
-  const { summary, days, hourly, recent, languages, activeRepos, hasPrivateCounts } = activity
+  const { summary, days, dayRepo, hourly, recent, languages, activeRepos, hasPrivateCounts } = activity
   const peakHourLabel =
     summary?.peakHour !== null && summary?.peakHour !== undefined
       ? `${String(summary.peakHour).padStart(2, '0')}:00`
@@ -249,7 +292,7 @@ function FieldLogContent({ activity, loading }) {
         </div>
       </div>
 
-      <ContributionStrip days={days} />
+      <ContributionView days={days} dayRepo={dayRepo} />
 
       <RhythmCurve hourly={hourly} />
 
