@@ -9,7 +9,7 @@ import { useModalA11y } from '../lib/useModalA11y'
 import Reveal from './Reveal'
 import Section from './Section'
 import { TechLogo } from './TechLogo'
-import { projects } from '../data/projects'
+import { highlights, projects } from '../data/projects'
 
 const EASE = [0.22, 1, 0.36, 1]
 const pad = (n) => String(n).padStart(2, '0')
@@ -143,6 +143,152 @@ function ProjectLinks({ project }) {
   )
 }
 
+// A number set in the display serif, with an optional smaller unit ("1.75" + "M").
+function Figure({ value, unit, className = '' }) {
+  return (
+    <span className={`display tabular-nums ${className}`}>
+      {value}
+      {unit && <span className="ml-0.5 text-[0.5em] text-mute">{unit}</span>}
+    </span>
+  )
+}
+
+// Section-level proof strip under "Things I've built.": four figures between hairlines.
+function Highlights() {
+  return (
+    <Reveal y={14} className="mb-16 lg:mb-24">
+      <dl className="grid grid-cols-2 border-y border-rule lg:grid-cols-4">
+        {highlights.items.map((item, i) => (
+          <div
+            key={item.label}
+            className={`py-6 pr-5 lg:py-8 ${i % 2 === 1 ? 'border-l border-rule pl-5' : ''} ${i > 0 ? 'lg:border-l lg:border-rule lg:pl-6' : ''} ${i > 1 ? 'border-t border-rule lg:border-t-0' : ''}`}
+          >
+            <dt className="sr-only">{item.label}</dt>
+            <dd>
+              <Figure value={item.value} unit={item.unit} className="block text-[clamp(2.5rem,4.6vw,4rem)] leading-[0.9]" />
+              <span className="mt-3 block max-w-[24ch] text-sm leading-snug text-mute">{item.label}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
+        <p className="eyebrow !normal-case !tracking-[0.02em]">{highlights.source}</p>
+        <p className="eyebrow !normal-case !tracking-[0.02em]">{highlights.scope}</p>
+      </div>
+    </Reveal>
+  )
+}
+
+// Three small figures under a card's summary.
+function CardMetrics({ metrics }) {
+  if (!metrics?.length) return null
+  return (
+    <span className="mt-5 flex flex-wrap gap-x-7 gap-y-3 border-t border-rule pt-4">
+      {metrics.map((m) => (
+        <span key={m.label} className="block">
+          <span className="display block text-[1.75rem] leading-none tabular-nums">{m.value}</span>
+          <span className="mt-1.5 block text-xs text-mute">{m.label}</span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+function Role({ role, className = '' }) {
+  if (!role) return null
+  return (
+    <span className={`flex items-baseline gap-2 text-sm leading-snug ${className}`}>
+      <span className="eyebrow shrink-0 !text-signal">My role</span>
+      <span className="text-ink">{role}</span>
+    </span>
+  )
+}
+
+// Stat tiles in the case study. The scope tag says whose numbers these are.
+function Scale({ scale }) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="eyebrow">At scale</p>
+        <span className="rounded-full border border-rule px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-mute">
+          {scale.scope}
+        </span>
+      </div>
+      <dl className={`mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-rule bg-rule ${scale.items.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
+        {scale.items.map((item) => (
+          <div key={item.label} className="bg-paper px-4 py-4">
+            <dt className="sr-only">{item.label}</dt>
+            <dd>
+              <span className="display block text-[2rem] leading-none tabular-nums">{item.value}</span>
+              <span className="mt-2 block text-[13px] leading-snug text-mute">{item.label}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+// My measured improvement: before and after as two bars on the same scale.
+function Impact({ impact }) {
+  const ratio = impact.after / impact.before
+  const factor = (impact.before / impact.after).toFixed(1)
+  return (
+    <div className="grid gap-6 rounded-xl bg-paper-deep p-5 sm:p-6 md:grid-cols-[1fr_1.05fr] md:items-center">
+      <div>
+        <p className="eyebrow !text-signal">My contribution</p>
+        <p className="mt-2 text-[15px] leading-relaxed">{impact.text}</p>
+      </div>
+      <figure className="grid grid-cols-[1fr_auto] items-center gap-5">
+        <div className="space-y-2.5">
+          <figcaption className="eyebrow mb-3">{impact.label}</figcaption>
+          {[
+            ['Before', impact.before, 1, 'bg-mute'],
+            ['After', impact.after, ratio, 'bg-signal'],
+          ].map(([name, value, scale, color]) => (
+            <div key={name} className="grid grid-cols-[3.25rem_1fr_2.5rem] items-center gap-3 font-mono text-[11px] text-mute">
+              <span>{name}</span>
+              <span className="h-3 overflow-hidden rounded-[3px] bg-rule">
+                <motion.span
+                  className={`block h-full origin-left rounded-[3px] ${color}`}
+                  initial={{ transform: 'scaleX(1)' }}
+                  animate={{ transform: `scaleX(${scale})` }}
+                  transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
+                />
+              </span>
+              <span className="text-right text-ink">
+                {value}
+                {impact.unit}
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="display text-[2.75rem] leading-none text-signal" aria-label={`${factor} times faster`}>
+          {factor}×
+        </p>
+      </figure>
+    </div>
+  )
+}
+
+function Engineering({ engineering }) {
+  const parts = [
+    ['Challenge', engineering.challenge],
+    ['Approach', engineering.approach],
+    ['Trade-off', engineering.tradeoff],
+  ]
+  return (
+    <div className="grid gap-x-8 gap-y-7 md:grid-cols-3">
+      {parts.map(([title, text], i) => (
+        <div key={title} className={`border-t-2 pt-3.5 ${i === 2 ? 'border-signal' : 'border-ink'}`}>
+          <p className={`eyebrow ${i === 2 ? '!text-signal' : ''}`}>{title}</p>
+          <p className="mt-2.5 text-[14.5px] leading-relaxed text-mute">{text}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // Only the big blocks animate (not every list item), and they use a full
 // `transform` string so Motion can run them on the compositor. Keeping the
 // whole cascade under ~0.7s makes the case study feel instant to open.
@@ -167,6 +313,7 @@ function Detail({ project }) {
         <motion.div variants={rise}>
           <Flags project={project} />
           <p className="mt-4 text-[17px] leading-[1.65]">{project.summary}</p>
+          <Role role={project.role} className="mt-4" />
           {project.problem && (
             <figure className="mt-7 border-l-2 border-signal pl-5">
               <figcaption className="eyebrow mb-2 !text-signal">The problem</figcaption>
@@ -175,7 +322,7 @@ function Detail({ project }) {
           )}
         </motion.div>
 
-        <motion.div variants={rise}>
+        {project.features?.length > 0 && <motion.div variants={rise}>
           <p className="eyebrow mb-4">What I did</p>
           <ol className="space-y-3">
             {project.features.map((feature, i) => (
@@ -185,10 +332,26 @@ function Detail({ project }) {
               </li>
             ))}
           </ol>
-        </motion.div>
+        </motion.div>}
       </div>
 
+      {(project.scale || project.impact) && (
+        <motion.div variants={rise} className="mt-10 space-y-6">
+          {project.scale && <Scale scale={project.scale} />}
+          {project.impact && <Impact impact={project.impact} />}
+        </motion.div>
+      )}
+
+      {project.engineering && (
+        <motion.div variants={rise} className="mt-10">
+          <Engineering engineering={project.engineering} />
+        </motion.div>
+      )}
+
       <motion.div variants={rise}>
+        {project.source && (
+          <p className="mt-8 border-t border-rule pt-3 font-mono text-[10.5px] leading-relaxed text-mute">Source: {project.source}</p>
+        )}
         <div className="mt-8 flex flex-wrap gap-2">
           {project.stack.map((tech) => (
             <TechLogo key={tech} name={tech} />
@@ -346,6 +509,8 @@ const ProjectCard = memo(function ProjectCard({ project, index, wide, pulse, onO
               {project.title}
             </span>
             <span className="mt-3 line-clamp-2 block text-[15px] leading-relaxed text-mute">{project.summary}</span>
+            {project.contributor && <Role role={project.role} className="mt-3" />}
+            <CardMetrics metrics={project.metrics} />
             <span className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="eyebrow !normal-case !tracking-[0.04em]">{project.stack.slice(0, 3).join(' · ')}</span>
               {pulse?.pushedAt && (
@@ -403,6 +568,7 @@ export default function Projects() {
         </div>
       }
     >
+      <Highlights />
       <ul className="grid gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24" aria-label="Projects">
         {projects.map((project, i) => (
           <ProjectCard
