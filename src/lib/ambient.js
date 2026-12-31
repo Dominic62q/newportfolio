@@ -1,4 +1,4 @@
-// Relative time for GitHub activity.
+// Time formatting for GitHub activity and the music player.
 
 export function timeAgo(dateString) {
   const elapsedMs = Date.now() - new Date(dateString).getTime()
@@ -8,4 +8,9 @@ export function timeAgo(dateString) {
   const hours = Math.floor(minutes / 60)
   if (hours < 24) return `${hours}h ago`
   return `${Math.floor(hours / 24)}d ago`
+}
+
+export function formatClock(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }

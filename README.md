@@ -41,7 +41,7 @@ If these values are missing, the contact form UI will still render but sending m
 
 ### Spotify Now Playing
 
-The Now Playing widget is not shown on the page at the moment; the endpoints are kept so it can come back. It uses Spotify's `GET /me/player/currently-playing` endpoint. Spotify authorization requires the `user-read-currently-playing` scope.
+The portfolio includes an optional Now Playing widget backed by Spotify's `GET /me/player/currently-playing` endpoint. Spotify authorization requires the `user-read-currently-playing` scope.
 
 Add these server-only values to `.env` locally and to Vercel project environment variables:
 

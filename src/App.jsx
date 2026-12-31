@@ -12,6 +12,7 @@ import Stack from './components/Stack'
 import Experience from './components/Experience'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import NowPlaying from './components/NowPlaying'
 import './index.css'
 
 // The command palette and field log are hidden until opened, so they ship as their own chunks.
@@ -125,6 +126,7 @@ function App() {
             Skip to content
           </a>
           <Navbar />
+          <NowPlaying />
           <Page />
           <Suspense fallback={null}>
             <CommandPalette />
