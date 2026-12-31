@@ -9,7 +9,7 @@ const EMAIL = 'dominicquainoo62@gmail.com'
 
 const links = [
   { label: 'GitHub', href: 'https://github.com/Dominic62q' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dominic-amuah' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dominic-amuah-bb116428b' },
 ]
 
 const fieldClass =

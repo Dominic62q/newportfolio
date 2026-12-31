@@ -5,7 +5,7 @@ import RollText from './RollText'
 
 const elsewhere = [
   ['GitHub', 'https://github.com/Dominic62q'],
-  ['LinkedIn', 'https://www.linkedin.com/in/dominic-amuah'],
+  ['LinkedIn', 'https://www.linkedin.com/in/dominic-amuah-bb116428b'],
   ['Email', 'mailto:dominicquainoo62@gmail.com'],
 ]
 

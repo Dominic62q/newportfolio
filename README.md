@@ -1,6 +1,6 @@
 # Dominic Amuah Portfolio
 
-Personal portfolio for Dominic Amuah, built with React, Vite, Tailwind CSS v4, Framer Motion, and `shadcn/ui`.
+Personal portfolio for Dominic Amuah, built with React, Vite, Tailwind CSS v4 and Framer Motion.
 
 ## Stack
 
@@ -8,12 +8,11 @@ Personal portfolio for Dominic Amuah, built with React, Vite, Tailwind CSS v4, F
 - Vite 8
 - Tailwind CSS 4
 - Framer Motion
-- `shadcn/ui`
 - EmailJS for the contact form
 
 ## Development
 
-From the `portfolio/` directory:
+From the project root:
 
 ```bash
 npm install
@@ -30,7 +29,7 @@ npm run build
 
 The contact form requires EmailJS credentials.
 
-Create a local `.env` file in `portfolio/` using `.env.example` as a reference:
+Create a local `.env` file in the project root using `.env.example` as a reference:
 
 ```bash
 VITE_EMAILJS_SERVICE_ID=your_service_id
@@ -58,6 +57,10 @@ Never prefix these variables with `VITE_`: the client secret and refresh token m
 Spotify recommends Authorization Code with PKCE for single-page apps; because this portfolio uses a secure server endpoint for a single owner's playback, the server-side Authorization Code flow is suitable for storing the refresh token securely.
 
 To create the refresh token locally, start the app and open `http://127.0.0.1:5173/api/spotify-auth`. Approve the requested Spotify permission, copy the refresh token shown on the local callback page into `.env`, and restart Vite. Do not commit `.env` or share the refresh token.
+
+### GitHub Field Log
+
+The Field Log reads public activity through `/api/github-activity`. It works without setup; set `GITHUB_USERNAME` to change the account and `GITHUB_TOKEN` (scope `read:user`) to include private contribution counts.
 
 ## Main Content Areas
 

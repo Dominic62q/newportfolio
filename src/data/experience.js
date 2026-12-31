@@ -5,6 +5,7 @@ export const experiences = [
     company: 'Rigelis Inc.',
     period: 'Sep 2024 – Present',
     bullets: [
+      'Ship features across RigelOS, an offline-first pharmacy point-of-sale running in over 320 pharmacies, and cut a full inventory sync from 70 s to 22 s.',
       'Build and improve web applications, backend features, REST APIs, and internal tools for operational and healthcare workflows.',
       'Built UGMC-Canteen / Mayrit Cuisines, including inventory, ordering, ward-user flows, dashboards, uploads and imports, and reporting workflows.',
       'Developed and staged AssetTrack Pro, a multi-tenant platform for asset registration, QR tracking, transfers, maintenance, repairs, consumables, RBAC, audit logs, and reporting.',

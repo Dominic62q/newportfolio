@@ -1,14 +1,10 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
-import { fileURLToPath } from 'url'
 import { createSpotifyNowPlayingHandler } from './api/spotify-now-playing.js'
 import { createSpotifyAuthHandler } from './api/spotify-auth.js'
 import { createSpotifyCallbackHandler } from './api/spotify-callback.js'
 import { createGithubActivityHandler } from './api/github-activity.js'
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 function localApi(environment) {
   const handler = createSpotifyNowPlayingHandler(environment)
@@ -47,11 +43,6 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), localApi(environment)],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, './src'),
-      },
-    },
     build: {
       rollupOptions: {
         output: {
