@@ -3,8 +3,6 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -23,25 +21,7 @@
   --signal-ink: oklch(0.985 0.01 85);
   --highlight: oklch(0.9 0.14 100);
 
-  /* shadcn semantic tokens, mapped onto the palette */
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--paper);
-  --card-foreground: var(--ink);
-  --popover: var(--paper);
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--paper);
-  --secondary: var(--paper-deep);
-  --secondary-foreground: var(--ink);
-  --muted: var(--paper-deep);
-  --muted-foreground: var(--mute);
-  --accent: var(--paper-deep);
-  --accent-foreground: var(--ink);
   --destructive: oklch(0.55 0.2 27);
-  --border: var(--rule);
-  --input: var(--rule);
-  --ring: var(--signal);
   --radius: 0.25rem;
 }
 
@@ -61,7 +41,6 @@
   --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-heading: var(--font-sans);
 
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
@@ -72,28 +51,10 @@
   --color-signal-ink: var(--signal-ink);
   --color-highlight: var(--highlight);
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
