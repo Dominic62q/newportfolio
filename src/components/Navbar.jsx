@@ -12,7 +12,7 @@ const navLinks = [
   { label: 'Work', href: '#projects', n: '02' },
   { label: 'Stack', href: '#stack', n: '03' },
   { label: 'Experience', href: '#experience', n: '04' },
-  { label: 'Contact', href: '#contact', n: '06' },
+  { label: 'Contact', href: '#contact', n: '05' },
 ]
 
 function ThemeToggle() {

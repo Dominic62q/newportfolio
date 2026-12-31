@@ -10,12 +10,8 @@ import About from './components/About'
 import Projects from './components/Projects'
 import Stack from './components/Stack'
 import Experience from './components/Experience'
-import Strengths from './components/Strengths'
-import VelocityMarquee from './components/VelocityMarquee'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-import AmbientPill from './components/AmbientPill'
-import Preloader from './components/Preloader'
 import './index.css'
 
 // The command palette and field log are hidden until opened, so they ship as their own chunks.
@@ -108,8 +104,6 @@ function Page() {
           <Projects />
           <Stack />
           <Experience />
-          <Strengths />
-          <VelocityMarquee />
           <Contact />
         </main>
       </div>
@@ -123,7 +117,6 @@ function App() {
     <ThemeProvider>
       <UIProvider>
         <MotionConfig reducedMotion="user">
-          <Preloader />
           <ScrollProgress />
           <a
             href="#main-content"
@@ -132,7 +125,6 @@ function App() {
             Skip to content
           </a>
           <Navbar />
-          <AmbientPill />
           <Page />
           <Suspense fallback={null}>
             <CommandPalette />

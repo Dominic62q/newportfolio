@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useAccraClock } from '../lib/accra'
-import { useUI } from '../context/useUI'
 import { EASE_OUT, hasFinePointer, prefersReducedMotion } from '../lib/motion'
 import RollText from './RollText'
 
@@ -23,7 +22,7 @@ const letterRise = {
   in: (i) => ({
     y: 0,
     rotate: 0,
-    transition: { duration: 1.25, delay: 0.3 + i * 0.055, ease: EASE_OUT },
+    transition: { duration: 0.9, delay: 0.05 + i * 0.035, ease: EASE_OUT },
   }),
 }
 
@@ -135,7 +134,6 @@ function usePointerWave(sectionRef, lettersRef) {
 
 export default function Hero() {
   const { label: time, hour } = useAccraClock()
-  const { introDone } = useUI()
   const ref = useRef(null)
   const lettersRef = useRef([])
   usePointerWave(ref, lettersRef)
@@ -159,7 +157,6 @@ export default function Hero() {
   const badgeRotate = useTransform(scrollY, [0, 1600], [0, 300])
 
   const awake = hour >= 8 && hour < 23
-  const state = introDone ? 'in' : 'out'
 
   const goTo = (e, href) => {
     e.preventDefault()
@@ -175,13 +172,13 @@ export default function Hero() {
             aria-hidden="true"
             className="absolute inset-x-0 bottom-0 h-px origin-left bg-rule"
             initial={{ scaleX: 0 }}
-            animate={{ scaleX: introDone ? 1 : 0 }}
-            transition={{ duration: 1.4, delay: 0.1, ease: EASE_OUT }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.9, delay: 0.05, ease: EASE_OUT }}
           />
           <motion.div
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: introDone ? 1 : 0, y: introDone ? 0 : 10 }}
-            transition={{ duration: 0.9, delay: 0.5, ease: EASE_OUT }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15, ease: EASE_OUT }}
             className="eyebrow flex flex-wrap items-center justify-between gap-x-8 gap-y-2"
           >
             <span className="inline-flex items-center gap-2.5">
@@ -220,7 +217,7 @@ export default function Hero() {
                         custom={word.start + i}
                         variants={letterRise}
                         initial="out"
-                        animate={state}
+                        animate="in"
                         className="inline-block"
                       >
                         <span
@@ -242,8 +239,8 @@ export default function Hero() {
           <motion.span style={{ rotate: badgeRotate }} className="absolute bottom-[4%] right-0 hidden sm:block">
             <motion.span
               initial={{ opacity: 0, scale: 0.4 }}
-              animate={{ opacity: introDone ? 1 : 0, scale: introDone ? 1 : 0.4 }}
-              transition={{ duration: 1.1, delay: 1.1, ease: EASE_OUT }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.5, ease: EASE_OUT }}
               className="block"
             >
               <RotatingBadge />
@@ -255,8 +252,8 @@ export default function Hero() {
         <div className="mt-10 grid gap-10 border-t border-rule pt-8 lg:mt-14 lg:grid-cols-12 lg:gap-16">
           <motion.p
             initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: introDone ? 1 : 0, y: introDone ? 0 : 28 }}
-            transition={{ duration: 1, delay: 0.95, ease: EASE_OUT }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: EASE_OUT }}
             className="font-serif text-[clamp(1.6rem,2.5vw,2.5rem)] leading-[1.14] tracking-[-0.01em] lg:col-span-7"
           >
             I build backend-focused products, internal tools, and the healthcare and operations systems teams rely
@@ -266,8 +263,8 @@ export default function Hero() {
 
           <motion.ul
             initial="hidden"
-            animate={introDone ? 'show' : 'hidden'}
-            variants={{ hidden: {}, show: { transition: { delayChildren: 1.1, staggerChildren: 0.07 } } }}
+            animate="show"
+            variants={{ hidden: {}, show: { transition: { delayChildren: 0.35, staggerChildren: 0.05 } } }}
             className="grid border-t border-rule sm:grid-cols-2 sm:gap-x-8 lg:col-span-5"
           >
             {links.map(({ label, href, glyph, internal, download }) => (
