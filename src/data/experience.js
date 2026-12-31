@@ -6,12 +6,8 @@ export const experiences = [
     period: 'Sep 2024 – Present',
     bullets: [
       'Ship features across RigelOS, an offline-first pharmacy point-of-sale running in over 320 pharmacies, and cut a full inventory sync from 70 s to 22 s.',
-      'Build and improve web applications, backend features, REST APIs, and internal tools for operational and healthcare workflows.',
-      'Built UGMC-Canteen / Mayrit Cuisines, including inventory, ordering, ward-user flows, dashboards, uploads and imports, and reporting workflows.',
-      'Developed and staged AssetTrack Pro, a multi-tenant platform for asset registration, QR tracking, transfers, maintenance, repairs, consumables, RBAC, audit logs, and reporting.',
-      'Authored and maintained the PMAG Day 2026 event site, refining sponsor tiers, board-member content, event resources, branding assets, and brochure presentation.',
-      'Work across databases, authentication, permissions, UI integration, troubleshooting, documentation, testing support, and deployment workflows to improve product reliability.',
-      'Support demonstrations and users by translating real product issues into maintainable software improvements while applying cybersecurity awareness to access control and data handling.',
+      'Built UGMC-Canteen / Mayrit Cuisines, a hospital inventory and meal-ordering platform piloting in two wards at the University of Ghana Medical Centre.',
+      'Developed and staged AssetTrack Pro, a multi-tenant platform for asset records, QR tracking, maintenance and repairs, with role-based access and audit logs.',
     ],
   },
   {

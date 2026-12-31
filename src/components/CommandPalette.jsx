@@ -39,7 +39,6 @@ export default function CommandPalette() {
         { label: 'Go to Selected work', id: 'projects' },
         { label: 'Go to Stack', id: 'stack' },
         { label: 'Go to Experience', id: 'experience' },
-        { label: 'Go to Capabilities', id: 'strengths' },
         { label: 'Go to Contact', id: 'contact' },
       ].map(({ label, id }) => ({
         label,

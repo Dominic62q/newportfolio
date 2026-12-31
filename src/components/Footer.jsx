@@ -24,7 +24,7 @@ export default function Footer({ ref, reveal = false }) {
       ref={ref}
       className={`overflow-hidden border-t border-rule bg-paper-deep ${reveal ? 'fixed inset-x-0 bottom-0 z-0' : 'relative'}`}
     >
-      <div className="container-x pb-24 pt-14 sm:pb-6 md:pt-20">
+      <div className="container-x pb-10 pt-14 sm:pb-6 md:pt-20">
         <div className="grid gap-10 sm:grid-cols-3">
           <div>
             <p className="eyebrow mb-3">Local time</p>

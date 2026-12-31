@@ -215,23 +215,6 @@
     animation: none !important;
   }
 }
-
-/* Mobile island: title ticker and equalizer bars. */
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes eq {
-  0%,
-  100% {
-    transform: scaleY(0.3);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
 /* Off-screen hero: stop its looping animations. */
 [data-offscreen] * {
   animation-play-state: paused !important;

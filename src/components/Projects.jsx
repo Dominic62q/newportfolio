@@ -481,9 +481,9 @@ function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
   )
 }
 
-const ProjectCard = memo(function ProjectCard({ project, index, wide, pulse, onOpen }) {
+const ProjectCard = memo(function ProjectCard({ project, index, wide, className = '', pulse, onOpen }) {
   return (
-    <Reveal as="li" delay={(index % 2) * 0.08} y={22} className={wide ? 'md:col-span-2' : ''}>
+    <Reveal as="li" delay={(index % 3) * 0.07} y={22} className={`${wide ? 'md:col-span-2 lg:col-span-3' : ''} ${className}`}>
       <button
         type="button"
         onClick={() => onOpen(project.id)}
@@ -493,7 +493,7 @@ const ProjectCard = memo(function ProjectCard({ project, index, wide, pulse, onO
         <div className={`transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:-translate-y-1 ${wide ? 'lg:col-span-8' : ''}`}>
           <Preview
             project={project}
-            sizes={wide ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 768px) 50vw, 100vw'}
+            sizes={wide ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw'}
             eager={index === 0}
           />
         </div>
@@ -534,6 +534,39 @@ const ProjectCard = memo(function ProjectCard({ project, index, wide, pulse, onO
   )
 })
 
+// The smaller projects: one line each, opening the same case study.
+const ProjectRow = memo(function ProjectRow({ project, index, onOpen }) {
+  return (
+    <li className="border-b border-rule">
+      <button
+        type="button"
+        onClick={() => onOpen(project.id)}
+        aria-haspopup="dialog"
+        className="group grid w-full cursor-pointer grid-cols-[1.75rem_1fr_auto] items-baseline gap-x-3 py-6 text-left md:grid-cols-[1.75rem_13rem_1fr_auto] md:gap-x-8"
+      >
+        <span className="eyebrow transition-colors group-hover:!text-signal">{pad(index + 1)}</span>
+        <span className="display text-[1.75rem] leading-[1.05] transition-colors group-hover:text-signal">{project.title}</span>
+        <span className="col-start-2 row-start-2 mt-2 md:col-start-3 md:row-start-1 md:mt-0">
+          <span className="block text-[15px] leading-relaxed text-mute">{project.summary}</span>
+          <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="eyebrow !normal-case !tracking-[0.04em]">{project.stack.slice(0, 3).join(' · ')}</span>
+            <Flags project={project} />
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="col-start-3 row-start-1 font-mono text-lg text-mute transition-colors group-hover:text-signal md:col-start-4"
+        >
+          ↗
+        </span>
+      </button>
+    </li>
+  )
+})
+
+const featured = projects.filter((p) => p.featured)
+const more = projects.filter((p) => !p.featured)
+
 export default function Projects() {
   const { githubActivity, setFieldLogOpen } = useUI()
   const [openId, setOpenId] = useState(null)
@@ -569,20 +602,29 @@ export default function Projects() {
       }
     >
       <Highlights />
-      <ul className="grid gap-x-10 gap-y-16 md:grid-cols-2 lg:gap-x-14 lg:gap-y-24" aria-label="Projects">
-        {projects.map((project, i) => (
+      <ul className="grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-20" aria-label="Featured projects">
+        {featured.map((project, i) => (
           <ProjectCard
             key={project.id}
             project={project}
             index={i}
             wide={i === 0}
+            // Three small cards on a two-column grid: the last one takes the full row.
+            className={i === featured.length - 1 ? 'md:col-span-2 lg:col-span-1' : ''}
             pulse={repoPulseForUrl(githubActivity?.repoPulse, project.github)}
             onOpen={setOpenId}
           />
         ))}
       </ul>
 
-      {/* Portalled so it sits above the page's own stacking context (and the floating pills). */}
+      <p className="eyebrow mt-20 border-b border-rule pb-3">More work</p>
+      <ul aria-label="More projects">
+        {more.map((project, i) => (
+          <ProjectRow key={project.id} project={project} index={featured.length + i} onOpen={setOpenId} />
+        ))}
+      </ul>
+
+      {/* Portalled so it sits above the page's own stacking context. */}
       {createPortal(
         <AnimatePresence>
           {openIndex >= 0 && (
