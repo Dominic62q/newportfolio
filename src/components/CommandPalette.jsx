@@ -67,7 +67,7 @@ export default function CommandPalette() {
         action: () => window.open(item.url, '_blank', 'noopener,noreferrer'),
       })),
       { label: 'GitHub', hint: 'link', action: () => window.open('https://github.com/Dominic62q', '_blank', 'noopener,noreferrer') },
-      { label: 'LinkedIn', hint: 'link', action: () => window.open('https://www.linkedin.com/in/dominic-amuah', '_blank', 'noopener,noreferrer') },
+      { label: 'LinkedIn', hint: 'link', action: () => window.open('https://www.linkedin.com/in/dominic-amuah-bb116428b', '_blank', 'noopener,noreferrer') },
       { label: 'Email Dominic', hint: 'link', action: () => window.open('mailto:dominicquainoo62@gmail.com') },
       {
         label: isDark ? 'Switch to light mode' : 'Switch to dark mode',

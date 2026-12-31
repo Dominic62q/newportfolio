@@ -10,7 +10,7 @@ const links = [
   { label: 'Get in touch', href: '#contact', glyph: '→', internal: true },
   { label: 'Résumé (PDF)', href: '/documents/Dominic-Amuah-Resume.pdf', glyph: '↓', download: true },
   { label: 'GitHub', href: 'https://github.com/Dominic62q', glyph: '↗' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dominic-amuah', glyph: '↗' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dominic-amuah-bb116428b', glyph: '↗' },
 ]
 
 const WORDS = [
