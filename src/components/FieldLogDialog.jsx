@@ -261,7 +261,7 @@ function FieldLogContent({ activity, loading }) {
           <p className="eyebrow">Active days</p>
           <p className="mt-1.5 font-serif text-[clamp(1.5rem,2.4vw,2rem)] leading-none tracking-tight">
             {summary?.activeDays ?? 0}
-            <em className="italic text-signal">d</em>
+            <em className="not-italic text-signal">d</em>
           </p>
           <p className="mt-1 font-mono text-[10px] text-mute">out of {summary?.windowDays ?? 112} days</p>
         </div>
@@ -274,7 +274,7 @@ function FieldLogContent({ activity, loading }) {
             ) : (
               <>
                 {peakHourLabel.slice(0, 2)}
-                <em className="italic text-signal">:00</em>
+                <em className="not-italic text-signal">:00</em>
               </>
             )}
           </p>
@@ -426,7 +426,7 @@ function FieldLogSheet({ isDesktop, activity, loading, onClose }) {
     <>
       <motion.div
         aria-hidden="true"
-        className="fixed inset-0 z-[74] bg-ink/60"
+        className="fixed inset-0 z-[74] bg-black/60"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

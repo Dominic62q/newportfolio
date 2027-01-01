@@ -1,15 +1,7 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { useUI } from '../context/useUI'
-import { timeAgo } from '../lib/ambient'
-import { repoPulseForUrl } from '../lib/github'
-import { useIsDesktop } from '../lib/useIsDesktop'
+import { useEffect, useRef } from 'react'
+import { motion, useDragControls } from 'framer-motion'
 import { useModalA11y } from '../lib/useModalA11y'
-import Reveal from './Reveal'
-import Section from './Section'
 import { TechLogo } from './TechLogo'
-import { highlights, projects } from '../data/projects'
 
 const EASE = [0.22, 1, 0.36, 1]
 const pad = (n) => String(n).padStart(2, '0')
@@ -44,7 +36,7 @@ function frameLabel(project) {
 
 // Covers for work that has nothing to screenshot (a CLI, a desktop app).
 // They show real commands and facts, never an invented interface.
-function Cover({ cover }) {
+export function Cover({ cover }) {
   if (cover.kind === 'terminal') {
     return (
       <div className="flex h-full flex-col justify-center gap-[0.7em] bg-[oklch(0.17_0.012_70)] px-[7%] font-mono text-[clamp(11px,1.35vw,15px)] leading-snug text-[oklch(0.9_0.012_85)]">
@@ -140,57 +132,6 @@ function ProjectLinks({ project }) {
       )}
       {!project.demo && !project.github && <span className="py-3 text-sm text-mute">Private codebase</span>}
     </div>
-  )
-}
-
-// A number set in the display serif, with an optional smaller unit ("1.75" + "M").
-function Figure({ value, unit, className = '' }) {
-  return (
-    <span className={`display tabular-nums ${className}`}>
-      {value}
-      {unit && <span className="ml-0.5 text-[0.5em] text-mute">{unit}</span>}
-    </span>
-  )
-}
-
-// Section-level proof strip under "Things I've built.": four figures between hairlines.
-function Highlights() {
-  return (
-    <Reveal y={14} className="mb-16 lg:mb-24">
-      <dl className="grid grid-cols-2 border-y border-rule lg:grid-cols-4">
-        {highlights.items.map((item, i) => (
-          <div
-            key={item.label}
-            className={`py-6 pr-5 lg:py-8 ${i % 2 === 1 ? 'border-l border-rule pl-5' : ''} ${i > 0 ? 'lg:border-l lg:border-rule lg:pl-6' : ''} ${i > 1 ? 'border-t border-rule lg:border-t-0' : ''}`}
-          >
-            <dt className="sr-only">{item.label}</dt>
-            <dd>
-              <Figure value={item.value} unit={item.unit} className="block text-[clamp(2.5rem,4.6vw,4rem)] leading-[0.9]" />
-              <span className="mt-3 block max-w-[24ch] text-sm leading-snug text-mute">{item.label}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
-        <p className="eyebrow !normal-case !tracking-[0.02em]">{highlights.source}</p>
-        <p className="eyebrow !normal-case !tracking-[0.02em]">{highlights.scope}</p>
-      </div>
-    </Reveal>
-  )
-}
-
-// Three small figures under a card's summary.
-function CardMetrics({ metrics }) {
-  if (!metrics?.length) return null
-  return (
-    <span className="mt-5 flex flex-wrap gap-x-7 gap-y-3 border-t border-rule pt-4">
-      {metrics.map((m) => (
-        <span key={m.label} className="block">
-          <span className="display block text-[1.75rem] leading-none tabular-nums">{m.value}</span>
-          <span className="mt-1.5 block text-xs text-mute">{m.label}</span>
-        </span>
-      ))}
-    </span>
   )
 }
 
@@ -317,7 +258,7 @@ function Detail({ project }) {
           {project.problem && (
             <figure className="mt-7 border-l-2 border-signal pl-5">
               <figcaption className="eyebrow mb-2 !text-signal">The problem</figcaption>
-              <blockquote className="font-serif text-[1.3rem] italic leading-[1.3]">{project.problem}</blockquote>
+              <blockquote className="text-[1.1rem] leading-[1.45]">{project.problem}</blockquote>
             </figure>
           )}
         </motion.div>
@@ -374,7 +315,7 @@ function Detail({ project }) {
 
 // Case study: a bottom sheet on touch layouts (drag the handle down to close),
 // a centred dialog on desktop (arrow keys step between projects).
-function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
+export default function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
   const dialogRef = useRef(null)
   const closeRef = useRef(null)
   const bodyRef = useRef(null)
@@ -423,7 +364,7 @@ function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
     <>
       <motion.div
         aria-hidden="true"
-        className="fixed inset-0 z-[74] bg-ink/60"
+        className="fixed inset-0 z-[74] bg-black/60"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -478,168 +419,5 @@ function ProjectDialog({ project, index, total, isDesktop, onClose, onStep }) {
         </div>
       </motion.div>
     </>
-  )
-}
-
-const ProjectCard = memo(function ProjectCard({ project, index, wide, className = '', pulse, onOpen }) {
-  return (
-    <Reveal as="li" delay={(index % 3) * 0.07} y={22} className={`${wide ? 'md:col-span-2 lg:col-span-3' : ''} ${className}`}>
-      <button
-        type="button"
-        onClick={() => onOpen(project.id)}
-        aria-haspopup="dialog"
-        className={`group block w-full cursor-pointer text-left ${wide ? 'lg:grid lg:grid-cols-12 lg:items-end lg:gap-12' : ''}`}
-      >
-        <div className={`transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:-translate-y-1 ${wide ? 'lg:col-span-8' : ''}`}>
-          <Preview
-            project={project}
-            sizes={wide ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw'}
-            eager={index === 0}
-          />
-        </div>
-
-        <div className={`mt-6 grid grid-cols-[1.75rem_1fr_auto] items-baseline gap-x-3 ${wide ? 'lg:col-span-4 lg:mt-0 lg:pb-2' : ''}`}>
-          <span className="eyebrow transition-colors duration-300 group-hover:!text-signal">{pad(index + 1)}</span>
-          <span className="min-w-0">
-            <span
-              className={`display block leading-[1.02] transition-colors duration-300 group-hover:text-signal ${
-                wide ? 'text-[clamp(2rem,3.6vw,3.25rem)]' : 'text-[clamp(1.75rem,2.6vw,2.4rem)]'
-              }`}
-            >
-              {project.title}
-            </span>
-            <span className="mt-3 line-clamp-2 block text-[15px] leading-relaxed text-mute">{project.summary}</span>
-            {project.contributor && <Role role={project.role} className="mt-3" />}
-            <CardMetrics metrics={project.metrics} />
-            <span className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="eyebrow !normal-case !tracking-[0.04em]">{project.stack.slice(0, 3).join(' · ')}</span>
-              {pulse?.pushedAt && (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-mute">
-                  <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
-                  Pushed {timeAgo(pulse.pushedAt)}
-                </span>
-              )}
-              <Flags project={project} />
-            </span>
-          </span>
-          <span
-            aria-hidden="true"
-            className="font-mono text-lg text-mute transition-[transform,color] duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal"
-          >
-            ↗
-          </span>
-        </div>
-      </button>
-    </Reveal>
-  )
-})
-
-// The smaller projects: one line each, opening the same case study.
-const ProjectRow = memo(function ProjectRow({ project, index, onOpen }) {
-  return (
-    <li className="border-b border-rule">
-      <button
-        type="button"
-        onClick={() => onOpen(project.id)}
-        aria-haspopup="dialog"
-        className="group grid w-full cursor-pointer grid-cols-[1.75rem_1fr_auto] items-baseline gap-x-3 py-6 text-left md:grid-cols-[1.75rem_13rem_1fr_auto] md:gap-x-8"
-      >
-        <span className="eyebrow transition-colors group-hover:!text-signal">{pad(index + 1)}</span>
-        <span className="display text-[1.75rem] leading-[1.05] transition-colors group-hover:text-signal">{project.title}</span>
-        <span className="col-start-2 row-start-2 mt-2 md:col-start-3 md:row-start-1 md:mt-0">
-          <span className="block text-[15px] leading-relaxed text-mute">{project.summary}</span>
-          <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="eyebrow !normal-case !tracking-[0.04em]">{project.stack.slice(0, 3).join(' · ')}</span>
-            <Flags project={project} />
-          </span>
-        </span>
-        <span
-          aria-hidden="true"
-          className="col-start-3 row-start-1 font-mono text-lg text-mute transition-colors group-hover:text-signal md:col-start-4"
-        >
-          ↗
-        </span>
-      </button>
-    </li>
-  )
-})
-
-const featured = projects.filter((p) => p.featured)
-const more = projects.filter((p) => !p.featured)
-
-export default function Projects() {
-  const { githubActivity, setFieldLogOpen } = useUI()
-  const [openId, setOpenId] = useState(null)
-  const isDesktop = useIsDesktop()
-  const openIndex = projects.findIndex((p) => p.id === openId)
-  const step = (dir) => setOpenId(projects[(openIndex + dir + projects.length) % projects.length].id)
-  const close = useCallback(() => setOpenId(null), [])
-
-  return (
-    <Section
-      id="projects"
-      index="02"
-      label="Selected work"
-      title="Things I've *built.*"
-      aside={
-        <div className="flex items-center gap-4 sm:gap-6">
-          <button
-            type="button"
-            onClick={() => setFieldLogOpen(true)}
-            className="eyebrow inline-flex items-center gap-1.5 rounded-full border border-signal/35 bg-signal/10 px-3 py-1 !text-signal transition-colors hover:border-signal hover:bg-signal hover:!text-signal-ink"
-          >
-            Field log ↗
-          </button>
-          <a
-            href="https://github.com/Dominic62q"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="eyebrow link-u hidden hover:!text-signal sm:inline"
-          >
-            All on GitHub ↗
-          </a>
-        </div>
-      }
-    >
-      <Highlights />
-      <ul className="grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-20" aria-label="Featured projects">
-        {featured.map((project, i) => (
-          <ProjectCard
-            key={project.id}
-            project={project}
-            index={i}
-            wide={i === 0}
-            // Three small cards on a two-column grid: the last one takes the full row.
-            className={i === featured.length - 1 ? 'md:col-span-2 lg:col-span-1' : ''}
-            pulse={repoPulseForUrl(githubActivity?.repoPulse, project.github)}
-            onOpen={setOpenId}
-          />
-        ))}
-      </ul>
-
-      <p className="eyebrow mt-20 border-b border-rule pb-3">More work</p>
-      <ul aria-label="More projects">
-        {more.map((project, i) => (
-          <ProjectRow key={project.id} project={project} index={featured.length + i} onOpen={setOpenId} />
-        ))}
-      </ul>
-
-      {/* Portalled so it sits above the page's own stacking context. */}
-      {createPortal(
-        <AnimatePresence>
-          {openIndex >= 0 && (
-            <ProjectDialog
-              project={projects[openIndex]}
-              index={openIndex}
-              total={projects.length}
-              isDesktop={isDesktop}
-              onClose={close}
-              onStep={step}
-            />
-          )}
-        </AnimatePresence>,
-        document.body,
-      )}
-    </Section>
   )
 }
