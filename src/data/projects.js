@@ -1,4 +1,4 @@
-// Projects shown in "Selected work".
+// Projects shown on the Work tab. Cards use tag, blurb and wash; the rest fills the case study.
 //
 // Optional case-study fields (a card or dialog without them looks as before):
 //   metrics      up to three { value, label } shown under the card summary
@@ -16,10 +16,9 @@ export const highlights = {
     { value: '320+', label: 'pharmacies in Ghana run software I build features for' },
     { value: '1.75', unit: 'M', label: 'pharmacy receipts synced to the cloud' },
     { value: '60', unit: 'M', label: 'records synced a month, peaking near 1,700 a second' },
-    { value: '3.2', unit: '×', label: 'faster inventory sync after my fix (70 s to 22 s)' },
   ],
   source: 'Production data, December 2026',
-  scope: 'Platform totals are team-wide; the speed-up is mine',
+  scope: 'Platform totals are team-wide',
 }
 
 export const projects = [
@@ -28,6 +27,9 @@ export const projects = [
     featured: true,
     contributor: true,
     title: 'RigelOS',
+    tag: 'Contributor',
+    blurb: 'Offline-first pharmacy point-of-sale and inventory, running in over 320 pharmacies across Ghana.',
+    wash: 'linear-gradient(155deg, #b9a7f2, #f3c9d8)',
     image: '/projects/rigelos.jpg',
     imageAlt: 'RigelOS sales activity report with sales totals, busiest day, peak hour and a sales-by-day chart (demo data)',
     imageNote: 'Demo data',
@@ -39,7 +41,6 @@ export const projects = [
     metrics: [
       { value: '320+', label: 'pharmacies' },
       { value: '1.75M', label: 'receipts synced' },
-      { value: '70→22s', label: 'inventory sync' },
     ],
     scale: {
       scope: 'Platform · team-wide',
@@ -78,6 +79,9 @@ export const projects = [
     id: 12,
     featured: true,
     title: 'SafeRx Hub',
+    tag: 'Built end to end',
+    blurb: 'Pharmacies submit expired medicine for safe disposal, pay, and get certificates.',
+    wash: 'linear-gradient(155deg, #8fd0b0, #e8f0c4)',
     image: '/projects/saferx.jpg',
     imageAlt: 'SafeRx Hub sign-in screen with a sample disposal certificate',
     summary: 'Platform for pharmacies and facilities to register, submit expired products for safe disposal, pay, and receive disposal certificates. I built it end to end.',
@@ -116,6 +120,9 @@ export const projects = [
     id: 1,
     featured: true,
     title: 'UGMC-Canteen / Mayrit Cuisines',
+    tag: 'Pilot',
+    blurb: 'Hospital meal ordering with admin, kitchen and nurse portals, piloting at UGMC.',
+    wash: 'linear-gradient(155deg, #ffc59a, #ffe9b0)',
     image: '/projects/mayrit.jpg',
     imageAlt: 'Mayrit Cuisines sign-in screen',
     summary: 'Hospital inventory and meal ordering platform with separate admin, kitchen, and nurse portals, in a pilot at the University of Ghana Medical Centre.',
@@ -151,6 +158,9 @@ export const projects = [
     id: 10,
     featured: true,
     title: 'Hawkeye',
+    tag: 'Self-hosted',
+    blurb: 'Error tracking, uptime checks and logs for our production projects.',
+    wash: 'linear-gradient(155deg, #f0b7a4, #d9d2c5)',
     image: '/projects/hawkeye.jpg',
     imageAlt: 'Hawkeye issues dashboard showing unresolved errors, event volume and recent issues',
     summary: 'Internal, self-hosted error tracker we use to monitor our production projects: issues, uptime checks, performance and logs, built on the open-source GlitchTip core.',
@@ -168,6 +178,9 @@ export const projects = [
     id: 7,
     contributor: true,
     title: 'MedsGH',
+    tag: 'Contributor',
+    blurb: 'The cloud RigelOS pharmacies sync into, plus the e-pharmacy customers order from.',
+    wash: 'linear-gradient(155deg, #a9bdf5, #e3d4f7)',
     image: '/projects/medsgh.jpg',
     imageAlt: 'MedsGH home page with sign-in',
     summary: 'The cloud platform RigelOS pharmacies sync into, and the e-pharmacy where customers order from them online. I work on the sync backend and the Cloud Till.',
@@ -207,6 +220,9 @@ export const projects = [
     staging: true,
     desktopOnly: true,
     title: 'AssetTrack Pro',
+    tag: 'Staging',
+    blurb: 'Multi-tenant asset, maintenance and QR tracking, built alone.',
+    wash: 'linear-gradient(155deg, #9fd3e6, #dcecc9)',
     image: '/projects/assettrack.jpg',
     imageAlt: 'AssetTrack Pro landing page with the asset register',
     summary: 'Multi-tenant asset, maintenance, repairs, consumables, and QR tracking platform, built alone and now in staging with the product manager.',
@@ -223,6 +239,9 @@ export const projects = [
   {
     id: 11,
     title: 'CopyDock',
+    tag: 'CLI',
+    blurb: 'Seals a Docker Compose app into one bundle and installs it with no internet.',
+    wash: 'linear-gradient(155deg, #c3c9d4, #e9e4da)',
     cover: {
       kind: 'terminal',
       lines: [
@@ -247,6 +266,9 @@ export const projects = [
     id: 5,
     contributor: true,
     title: 'Navigatr',
+    tag: 'Contributor',
+    blurb: 'Open-source mapping SDK by capeku: routing, geocoding, ETA and live tracking.',
+    wash: 'linear-gradient(155deg, #b7dcae, #f1e3b3)',
     image: '/projects/navigatr.jpg',
     imageAlt: 'Navigatr landing page with a live map of Accra',
     summary: 'Open-source mapping SDK by capeku for routing, geocoding, ETA and live tracking on open map data, without paid map APIs.',

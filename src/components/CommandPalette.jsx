@@ -22,7 +22,7 @@ function fuzzyScore(query, text) {
 }
 
 export default function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, setFieldLogOpen, githubActivity } = useUI()
+  const { paletteOpen, setPaletteOpen, setFieldLogOpen, githubActivity, setTab } = useUI()
   const { isDark, toggle } = useTheme()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
@@ -35,15 +35,15 @@ export default function CommandPalette() {
   const commands = useMemo(
     () => [
       ...[
-        { label: 'Go to About', id: 'about' },
-        { label: 'Go to Selected work', id: 'projects' },
-        { label: 'Go to Stack', id: 'stack' },
-        { label: 'Go to Experience', id: 'experience' },
-        { label: 'Go to Contact', id: 'contact' },
-      ].map(({ label, id }) => ({
+        { label: 'Go to Work', id: 'work', keywords: 'projects' },
+        { label: 'Go to Experience', id: 'experience', keywords: 'about education certifications' },
+        { label: 'Go to Stack', id: 'stack', keywords: 'tools skills' },
+        { label: 'Go to Contact', id: 'contact', keywords: 'email message' },
+      ].map(({ label, id, keywords }) => ({
         label,
+        keywords,
         hint: 'section',
-        action: () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }),
+        action: () => setTab(id),
       })),
       ...projects.map((p) => ({
         label: p.title,
@@ -85,7 +85,7 @@ export default function CommandPalette() {
         },
       },
     ],
-    [isDark, toggle, setFieldLogOpen, githubActivity],
+    [isDark, toggle, setFieldLogOpen, githubActivity, setTab],
   )
 
   const results = useMemo(() => {
@@ -106,13 +106,10 @@ export default function CommandPalette() {
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setPaletteOpen((open) => {
-          if (!open) {
-            setQuery('')
-            setSelected(0)
-          }
-          return !open
-        })
+        // Start from an empty search each time; harmless while closing.
+        setQuery('')
+        setSelected(0)
+        setPaletteOpen((open) => !open)
       }
       if (e.key === 'Escape') setPaletteOpen(false)
     }
@@ -176,7 +173,7 @@ export default function CommandPalette() {
           onKeyDown={handleKeyDown}
           placeholder="Jump to a section, project or action…"
           aria-label="Search commands"
-          className="w-full border-b border-rule bg-transparent px-5 py-4 font-serif text-[1.35rem] text-ink placeholder:text-mute/60 outline-none"
+          className="w-full border-b border-rule bg-transparent px-5 py-4 text-[1.1rem] text-ink placeholder:text-mute/60 outline-none"
         />
         <ul ref={listRef} className="max-h-72 overflow-y-auto p-2">
           {results.length === 0 && (
@@ -185,7 +182,7 @@ export default function CommandPalette() {
             </li>
           )}
           {results.map((command, i) => (
-            <li key={command.label}>
+            <li key={`${command.label}-${i}`}>
               <button
                 type="button"
                 data-selected={i === activeIndex}
